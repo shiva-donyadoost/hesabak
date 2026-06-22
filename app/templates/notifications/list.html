@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}اعلان‌ها{% endblock %}
+{% block page_subtitle %}پیام‌ها و هشدارهای سیستم{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-4">
+    <form method="post" action="/notifications/read-all">
+        <button type="submit" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm hover:bg-slate-200">علامت‌خوانده شده همه</button>
+    </form>
+</div>
+
+<div class="space-y-3">
+    {% for n in notifications %}
+    <div class="glass rounded-xl p-4 flex items-start justify-between {{ 'border-r-4 border-indigo-500' if not n.is_read else '' }}">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg {{ 'bg-indigo-100' if not n.is_read else 'bg-slate-100' }} flex items-center justify-center mt-1">
+                <i data-lucide="{{ 'bell' if not n.is_read else 'bell-off' }}" class="w-4 h-4 {{ 'text-indigo-600' if not n.is_read else 'text-slate-400' }}"></i>
+            </div>
+            <div>
+                <h4 class="font-medium text-slate-800 text-sm">{{ n.title }}</h4>
+                <p class="text-sm text-slate-500 mt-1">{{ n.message }}</p>
+                <p class="text-xs text-slate-400 mt-1">{{ n.created_at.strftime('%Y/%m/%d %H:%M') }}</p>
+            </div>
+        </div>
+        {% if not n.is_read %}
+        <form method="post" action="/notifications/{{ n.id }}/read">
+            <button type="submit" class="text-xs text-indigo-500 hover:text-indigo-600">خوانده شد</button>
+        </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 text-slate-400">اعلانی وجود ندارد</div>
+    {% endfor %}
+</div>
+{% endblock %}

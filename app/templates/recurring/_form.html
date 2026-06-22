@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}تراکنش تکرارشونده جدید{% endblock %}
+{% block page_subtitle %}ایجاد تراکنش دوره‌ای{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="glass rounded-xl p-6">
+        <form method="post" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">عنوان</label>
+                <input type="text" name="title" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">مبلغ</label>
+                <input type="number" name="amount" step="0.01" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">نوع</label>
+                <select name="type" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="expense">هزینه</option>
+                    <option value="income">درآمد</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">حساب</label>
+                <select name="account_id" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    {% for a in accounts %}
+                    <option value="{{ a.id }}">{{ a.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">دسته‌بندی (اختیاری)</label>
+                <select name="category_id" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="0">بدون دسته‌بندی</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">تکرار</label>
+                <select name="frequency" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <option value="daily">روزانه</option>
+                    <option value="weekly">هفتگی</option>
+                    <option value="monthly" selected>ماهانه</option>
+                    <option value="yearly">سالیانه</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">سررسید بعدی</label>
+                <input type="date" name="next_run" value="{{ now.strftime('%Y-%m-%d') }}" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="px-6 py-2.5 bg-indigo-500 text-white rounded-xl font-medium hover:bg-indigo-600">ذخیره</button>
+                <a href="/recurring/" class="px-6 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-medium hover:bg-slate-200">انصراف</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

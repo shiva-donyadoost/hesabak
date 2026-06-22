@@ -1,0 +1,175 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}داشبورد{% endblock %}
+{% block page_subtitle %}خلاصه وضعیت مالی شما{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center"><i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i></div>
+            <div><p class="text-xs text-slate-500">درآمد امروز</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(today.income) }}</p></div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center"><i data-lucide="trending-down" class="w-5 h-5 text-red-600"></i></div>
+            <div><p class="text-xs text-slate-500">هزینه امروز</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(today.expense) }}</p></div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5 text-emerald-600"></i></div>
+            <div><p class="text-xs text-slate-500">درآمد ماه</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(month.income) }}</p></div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center"><i data-lucide="wallet" class="w-5 h-5 text-red-600"></i></div>
+            <div><p class="text-xs text-slate-500">هزینه ماه</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(month.expense) }}</p></div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5 text-indigo-600"></i></div>
+            <div><p class="text-xs text-slate-500">موجودی کل</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(total_balance) }}</p></div>
+        </div>
+    </div>
+    <div class="glass rounded-xl p-4 card-hover">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center"><i data-lucide="pie-chart" class="w-5 h-5 text-amber-600"></i></div>
+            <div><p class="text-xs text-slate-500">بودجه باقی‌مانده</p><p class="text-lg font-bold text-slate-800">{{ "%.0f"|format(remaining_budget) }}</p></div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">روند درآمد و هزینه</h3>
+        <div id="trendChart"></div>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">هزینه بر اساس دسته‌بندی</h3>
+        <div id="expenseCategoryChart"></div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">درآمد بر اساس دسته‌بندی</h3>
+        <div id="incomeCategoryChart"></div>
+    </div>
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">وضعیت حساب‌ها</h3>
+        <div id="accountChart"></div>
+    </div>
+</div>
+
+<!-- Widgets -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">آخرین تراکنش‌ها</h3>
+        <div class="space-y-3">
+            {% for t in recent %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg {{ 'bg-emerald-100' if t.type == 'income' else 'bg-red-100' }} flex items-center justify-center">
+                        <i data-lucide="{{ 'trending-up' if t.type == 'income' else 'trending-down' }}" class="w-4 h-4 {{ 'text-emerald-600' if t.type == 'income' else 'text-red-600' }}"></i>
+                    </div>
+                    <div><p class="text-sm font-medium text-slate-700">{{ t.title }}</p><p class="text-xs text-slate-400">{{ t.transaction_date.strftime('%Y/%m/%d') }}</p></div>
+                </div>
+                <span class="text-sm font-bold {{ 'text-emerald-600' if t.type == 'income' else 'text-red-600' }}">{{ "{:,.0f}".format(t.amount) }}</span>
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-400 text-center py-4">تراکنشی ثبت نشده است</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">تراکنش‌های تکرارشونده</h3>
+        <div class="space-y-3">
+            {% for r in upcoming_recurring %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                <div>
+                    <p class="text-sm font-medium text-slate-700">{{ r.title }}</p>
+                    <p class="text-xs text-slate-400">سررسید: {{ r.next_run.strftime('%Y/%m/%d') }}</p>
+                </div>
+                <span class="text-sm font-bold text-slate-600">{{ "%.0f"|format(r.amount) }}</span>
+            </div>
+            {% else %}
+            <p class="text-sm text-slate-400 text-center py-4">تراکنش تکرارشونده‌ای وجود ندارد</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-5">
+        <h3 class="font-bold text-slate-800 mb-4">هشدار بودجه</h3>
+        <div class="space-y-3">
+            {% for b in budget_summary %}
+            {% if b.percentage >= 80 %}
+            <div class="p-3 rounded-lg {{ 'bg-red-50' if b.percentage >= 100 else 'bg-amber-50' }}">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="font-medium text-slate-700">{{ cat_names.get(b.budget.category_id, b.budget.category_id) }}</span>
+                    <span class="{{ 'text-red-600' if b.percentage >= 100 else 'text-amber-600' }}">{{ "%.0f"|format(b.percentage) }}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full progress-bar {{ 'bg-red-500' if b.percentage >= 100 else 'bg-amber-500' }}" style="width: {{ b.percentage }}%"></div>
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <p class="text-sm text-slate-400 text-center py-4">هشدار بودجه‌ای وجود ندارد</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    var trendData = {{ trend | tojson }};
+    var expenseCats = {{ expense_cats | tojson }};
+    var incomeCats = {{ income_cats | tojson }};
+    var accountData = {{ account_balances | tojson }};
+
+    new ApexCharts(document.querySelector('#trendChart'), {
+        chart: { type: 'line', height: 300, fontFamily: 'Vazirmatn', toolbar: { show: false } },
+        series: [
+            { name: 'درآمد', data: trendData.map(function(d) { return d.income; }), color: '#10b981' },
+            { name: 'هزینه', data: trendData.map(function(d) { return d.expense; }), color: '#ef4444' }
+        ],
+        xaxis: { categories: trendData.map(function(d) { return d.month; }) },
+        stroke: { curve: 'smooth', width: 2 },
+        grid: { borderColor: '#f1f5f9' }
+    }).render();
+
+    if (expenseCats.length) {
+        new ApexCharts(document.querySelector('#expenseCategoryChart'), {
+            chart: { type: 'donut', height: 300, fontFamily: 'Vazirmatn' },
+            series: expenseCats.map(function(d) { return d.amount; }),
+            labels: expenseCats.map(function(d) { return d.name; }),
+            colors: ['#ef4444', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'],
+            legend: { position: 'bottom' }
+        }).render();
+    }
+
+    if (incomeCats.length) {
+        new ApexCharts(document.querySelector('#incomeCategoryChart'), {
+            chart: { type: 'donut', height: 300, fontFamily: 'Vazirmatn' },
+            series: incomeCats.map(function(d) { return d.amount; }),
+            labels: incomeCats.map(function(d) { return d.name; }),
+            colors: ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b'],
+            legend: { position: 'bottom' }
+        }).render();
+    }
+
+    if (accountData.length) {
+        new ApexCharts(document.querySelector('#accountChart'), {
+            chart: { type: 'bar', height: 300, fontFamily: 'Vazirmatn', toolbar: { show: false } },
+            series: [{ name: 'موجودی', data: accountData.map(function(d) { return d.balance; }), color: '#6366f1' }],
+            xaxis: { categories: accountData.map(function(d) { return d.name; }) },
+            grid: { borderColor: '#f1f5f9' },
+            plotOptions: { bar: { borderRadius: 6 } }
+        }).render();
+    }
+</script>
+{% endblock %}

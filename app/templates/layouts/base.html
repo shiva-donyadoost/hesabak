@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}مدیریت مالی شخصی{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { font-family: 'Vazirmatn', sans-serif; }
+        .glass { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+        .sidebar-glass { background: rgba(15,23,42,0.95); backdrop-filter: blur(10px); }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+        .progress-bar { transition: width 0.8s ease; }
+        .toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 4.7s forwards; }
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { transform: translateX(100px); opacity: 0; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover { background: rgba(255,255,255,0.1); padding-right: 1.25rem; }
+        .sidebar-link.active { background: rgba(99,102,241,0.2); border-right: 3px solid #6366f1; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div class="flex">
+        {% if request.session.get('user_id') %}
+        <aside class="w-64 min-h-screen sidebar-glass text-white fixed right-0 top-0 z-50">
+            <div class="p-5 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-500 flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm">مدیریت مالی</h1>
+                        <p class="text-xs text-slate-400">personal finance</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="p-3 space-y-1 text-sm">
+                <a href="/dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if request.url.path == '/dashboard' else '' }}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>داشبورد</span>
+                </a>
+
+                <div class="text-xs text-slate-500 px-3 pt-4 pb-1 font-medium">مدیریت مالی</div>
+                <a href="/incomes/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/incomes' in request.url.path else '' }}">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                    <span>درآمدها</span>
+                </a>
+                <a href="/expenses/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/expenses' in request.url.path else '' }}">
+                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                    <span>هزینه‌ها</span>
+                </a>
+                <a href="/transfers/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/transfers' in request.url.path else '' }}">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                    <span>انتقال حساب</span>
+                </a>
+
+                <div class="text-xs text-slate-500 px-3 pt-4 pb-1 font-medium">حساب‌ها</div>
+                <a href="/accounts/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/accounts' in request.url.path else '' }}">
+                    <i data-lucide="landmark" class="w-4 h-4"></i>
+                    <span>حساب‌های مالی</span>
+                </a>
+
+                <div class="text-xs text-slate-500 px-3 pt-4 pb-1 font-medium">بودجه</div>
+                <a href="/budgets/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/budgets' in request.url.path else '' }}">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                    <span>بودجه‌ها</span>
+                </a>
+
+                <div class="text-xs text-slate-500 px-3 pt-4 pb-1 font-medium">تنظیمات</div>
+                <a href="/categories/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/categories' in request.url.path else '' }}">
+                    <i data-lucide="tags" class="w-4 h-4"></i>
+                    <span>دسته‌بندی‌ها</span>
+                </a>
+                <a href="/recurring/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/recurring' in request.url.path else '' }}">
+                    <i data-lucide="repeat" class="w-4 h-4"></i>
+                    <span>تراکنش‌های تکرارشونده</span>
+                </a>
+                <a href="/notifications/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/notifications' in request.url.path else '' }}">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span>اعلان‌ها</span>
+                    {% if request.state.unread_count > 0 %}
+                    <span class="mr-auto bg-red-500 text-white text-xs rounded-full px-2 py-0.5">{{ request.state.unread_count }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="pt-4 mt-4 border-t border-white/10">
+                    <a href="/profile/" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 {{ 'active' if '/profile' in request.url.path else '' }}">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span>پروفایل</span>
+                    </a>
+                    <a href="/auth/logout" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>خروج</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        {% endif %}
+
+        <main class="flex-1 {{ 'mr-64' if request.session.get('user_id') else '' }} p-6">
+            {% if request.session.get('user_id') %}
+            <header class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">{% block page_title %}مدیریت مالی{% endblock %}</h2>
+                    <p class="text-sm text-slate-500">{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="document.getElementById('searchModal').classList.remove('hidden')" class="p-2 rounded-lg bg-white shadow-sm border border-slate-200 text-slate-600 hover:bg-slate-50">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </button>
+                    <a href="/notifications/" class="relative p-2 rounded-lg bg-white shadow-sm border border-slate-200 text-slate-600 hover:bg-slate-50">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        {% if request.state.unread_count > 0 %}
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">{{ request.state.unread_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </header>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div id="searchModal" class="hidden fixed inset-0 bg-black/40 z-[100] flex items-start justify-center pt-24">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                    <input id="searchInput" type="text" class="w-full outline-none text-base" placeholder="جستجو در تراکنش‌ها..." autofocus>
+                </div>
+            </div>
+            <div class="p-2 text-sm text-slate-500 text-center py-8">برای جستجو تایپ کنید و Enter بزنید</div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-4 left-4 z-[200] space-y-2"></div>
+
+    <script>
+        lucide.createIcons();
+
+        document.getElementById('searchModal')?.addEventListener('click', function() {
+            this.classList.add('hidden');
+        });
+
+        document.getElementById('searchInput')?.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                window.location.href = '/expenses/?search=' + encodeURIComponent(this.value.trim());
+            }
+        });
+
+        function showToast(message, type) {
+            var container = document.getElementById('toastContainer');
+            var colors = { success: 'bg-emerald-500', error: 'bg-red-500', warning: 'bg-amber-500', info: 'bg-indigo-500' };
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + (colors[type] || 'bg-slate-700') + ' text-white px-5 py-3 rounded-xl shadow-lg text-sm';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, 5000);
+        }
+
+
+    </script>
+</body>
+</html>

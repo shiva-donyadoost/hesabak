@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block page_title %}حساب‌های مالی{% endblock %}
+{% block page_subtitle %}مدیریت حساب‌های خود{% endblock %}
+
+{% block content %}
+<div class="flex justify-end mb-4">
+    <a href="/accounts/create" class="px-4 py-2 bg-indigo-500 text-white rounded-lg text-sm hover:bg-indigo-600 flex items-center gap-1">
+        <i data-lucide="plus" class="w-4 h-4"></i> حساب جدید
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for a in accounts %}
+    <div class="glass rounded-xl p-5 card-hover">
+        <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+                    <i data-lucide="landmark" class="w-5 h-5 text-indigo-600"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800">{{ a.name }}</h3>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                        {% if a.type == 'cash' %}نقدی{% elif a.type == 'card' %}کارت بانکی{% elif a.type == 'bank' %}حساب بانکی{% elif a.type == 'fund' %}صندوق{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <p class="text-2xl font-bold text-slate-800 mb-3">{{ "%.0f"|format(a.balance) }}</p>
+        <div class="flex gap-2">
+            <a href="/accounts/{{ a.id }}/edit" class="text-sm text-indigo-500 hover:text-indigo-600">ویرایش</a>
+            <form method="post" action="/accounts/{{ a.id }}/delete" onsubmit="return confirm('حذف شود؟')" class="inline">
+                <button type="submit" class="text-sm text-red-500 hover:text-red-600">حذف</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-12 text-slate-400">حسابی ثبت نشده است</div>
+    {% endfor %}
+</div>
+{% endblock %}
